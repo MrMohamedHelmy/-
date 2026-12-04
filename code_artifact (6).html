@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشروع الوحدة: البرمجة بلغة بايثون | مدارس باب المعرفة الأهلية - القسم المتوسط والثانوي</title>
+
+    <!-- خط Tajawal العربي الواضح -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        babTeal: {
+                            light: '#E0F7FA',
+                            DEFAULT: '#0097A7',
+                            dark: '#006064',
+                            deep: '#00363A'
+                        },
+                        babGreen: {
+                            light: '#E8F5E9',
+                            DEFAULT: '#4CAF50',
+                            dark: '#2E7D32'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #F4F9FA;
+            background-image:
+                linear-gradient(135deg, rgba(0, 151, 167, 0.04) 25%, transparent 25%),
+                linear-gradient(225deg, rgba(76, 175, 80, 0.04) 25%, transparent 25%),
+                linear-gradient(45deg, rgba(0, 151, 167, 0.04) 25%, transparent 25%),
+                linear-gradient(315deg, rgba(76, 175, 80, 0.04) 25%, #F4F9FA 25%);
+            background-position: 20px 0, 20px 0, 0 0, 0 0;
+            background-size: 40px 40px;
+            background-repeat: repeat;
+            overflow-x: hidden;
+        }
+
+        /* أزرار مسابقة من سيربح المليون */
+        .millionaire-option {
+            background: linear-gradient(180deg, #004D56 0%, #002B30 100%);
+            border: 2px solid #00ACC1;
+            transition: all 0.2s ease;
+        }
+        .millionaire-option:hover:not(:disabled) {
+            background: linear-gradient(180deg, #00838F 0%, #004D56 100%);
+            border-color: #FFD54F;
+            transform: translateY(-2px);
+        }
+        .millionaire-option.correct {
+            background: linear-gradient(180deg, #2E7D32 0%, #1B5E20 100%) !important;
+            border-color: #A5D6A7 !important;
+        }
+        .millionaire-option.wrong {
+            background: linear-gradient(180deg, #C62828 0%, #8E0000 100%) !important;
+            border-color: #EF9A9A !important;
+        }
+        .millionaire-option:disabled {
+            cursor: not-allowed;
+        }
+
+        /* إطار شهادة التقدير */
+        .certificate-frame {
+            background: #FFFFFF;
+            border: 10px solid #0097A7;
+            outline: 3px solid #2E7D32;
+            outline-offset: -16px;
+            box-shadow: 0 18px 36px rgba(0, 54, 58, 0.14);
+        }
+
+        /* إعدادات الطباعة للشهادة */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #certificate-printable, #certificate-printable * {
+                visibility: visible;
+            }
+            #certificate-printable {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 20px;
+                box-shadow: none !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- شاشة الترحيب وإدخال اسم الطالب (دخول سلس وفوري دون أي عائق) -->
+    <!-- ===================================================================== -->
+    <div id="welcome-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl border-t-8 border-babTeal text-center">
+            <div class="flex flex-col items-center">
+                <!-- شعار مدارس باب المعرفة الهندسي (SVG) -->
+                <svg class="w-16 h-16 mb-2" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M25 98 C25 48, 45 18, 60 12 C75 18, 95 48, 95 98" stroke="#0097A7" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M36 98 C36 58, 50 34, 60 28 C70 34, 84 58, 84 98" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M60 94 V64" stroke="#4CAF50" stroke-width="5" stroke-linecap="round"/>
+                    <path d="M60 76 L44 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M60 76 L76 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                </svg>
+
+                <h2 class="text-xl sm:text-2xl font-black text-slate-800">مدارس باب المعرفة الأهلية</h2>
+                <p class="text-xs sm:text-sm font-bold text-babGreen-dark">القسم المتوسط والثانوي • بالرمال - الرياض</p>
+
+                <!-- تنويه القيمة الشهرية -->
+                <div class="mt-2.5 bg-babGreen-light border border-babGreen/30 rounded-full px-4 py-1 flex items-center gap-2">
+                    <span class="bg-babGreen-dark text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full">القيمة الشهرية</span>
+                    <span class="text-xs sm:text-sm font-black text-babTeal-dark">اللغة العربية هوية وانتماء</span>
+                </div>
+
+                <!-- بطاقة المشروع والهيئة التعليمية والإدارية بتخطيط أفقي واضح -->
+                <div class="w-full bg-babTeal-light/50 border border-babTeal/20 rounded-2xl p-4 my-4">
+                    <span class="inline-block bg-babTeal text-white text-xs font-bold px-3 py-0.5 rounded-full mb-1">مادة المهارات الرقمية • الكتاب المدرسي صـ 161</span>
+                    <h1 class="text-lg sm:text-xl font-extrabold text-babTeal-dark">مشروع الوحدة: البرمجة بلغة بايثون</h1>
+                    <p class="text-xs text-slate-600 mt-1">تصميم خوارزمية ومخطط انسيابي وكتابة مقطع برمجي لحساب تكلفة وأقساط الأجهزة الإلكترونية وملحقاتها</p>
+
+                    <div class="mt-3 pt-3 border-t border-babTeal/15 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-extrabold text-slate-700">
+                        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 text-babGreen-dark">المعلم: أ. محمد حلمي</div>
+                        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 text-babTeal-dark">وكيل المدرسة: أ. سعيد بن سيف القحطاني</div>
+                        <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 text-slate-800">مدير المدرسة: أ. سهل بن فهد العتيبي</div>
+                    </div>
+                </div>
+
+                <!-- نموذج إدخال اسم الطالب والانتقال الفوري -->
+                <form id="student-form" onsubmit="handleEnterApp(event)" class="w-full space-y-2 text-right">
+                    <label for="student-name-input" class="block text-sm font-extrabold text-slate-700">
+                        اكتب اسم الطالب هنا لبدء الدرس واستخراج الشهادة (أو اضغط ابدأ مباشرة):
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input
+                            type="text"
+                            id="student-name-input"
+                            autocomplete="name"
+                            placeholder="مثال: عبدالله محمد العتيبي"
+                            class="flex-grow px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-babTeal focus:ring-2 focus:ring-babTeal/20 outline-none text-base font-bold text-slate-800 bg-white"
+                        >
+                        <button
+                            type="submit"
+                            id="start-app-btn"
+                            onclick="enterApplication()"
+                            class="bg-gradient-to-l from-babTeal to-babGreen-dark hover:opacity-95 text-white font-extrabold py-3 px-7 rounded-xl shadow-md transition shrink-0 cursor-pointer text-base"
+                        >
+                            ابدأ الآن ←
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- الشريط العلوي والتنقل الأفقي (Header & Nav) -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-2xs no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- هوية المدرسة والمعلم والإدارة -->
+            <div class="flex items-center gap-3">
+                <svg class="w-11 h-11 shrink-0" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M25 98 C25 48, 45 18, 60 12 C75 18, 95 48, 95 98" stroke="#0097A7" stroke-width="7" stroke-linecap="round"/>
+                    <path d="M36 98 C36 58, 50 34, 60 28 C70 34, 84 58, 84 98" stroke="#2E7D32" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M60 94 V64" stroke="#4CAF50" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-extrabold text-sm sm:text-base text-slate-800">مدارس باب المعرفة الأهلية</span>
+                        <span class="bg-babGreen-light text-babGreen-dark text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border border-babGreen/30">القسم المتوسط والثانوي</span>
+                        <span class="bg-babTeal-light text-babTeal-dark text-[11px] font-bold px-2.5 py-0.5 rounded-full">الرمال - الرياض</span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-600 font-bold mt-0.5">
+                        <span class="text-babGreen-dark">المعلم: أ. محمد حلمي</span> •
+                        <span class="text-babTeal-dark">الوكيل: أ. سعيد بن سيف القحطاني</span> •
+                        <span class="text-slate-700">المدير: أ. سهل بن فهد العتيبي</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- اسم الطالب + زر التعديل + زر المؤثرات الصوتية البرمجية -->
+            <div class="flex items-center gap-2">
+                <div class="bg-babTeal-light/70 border border-babTeal/30 px-3 py-1.5 rounded-xl flex items-center gap-2 text-xs sm:text-sm font-extrabold text-babTeal-dark">
+                    <span>الطالب:</span>
+                    <span id="header-student-name">طالب متميز</span>
+                    <button
+                        type="button"
+                        onclick="openEditStudentName()"
+                        class="bg-white hover:bg-babTeal text-babTeal hover:text-white border border-babTeal/30 px-2.5 py-0.5 rounded-lg text-xs font-bold transition cursor-pointer"
+                    >
+                        تعديل الاسم
+                    </button>
+                </div>
+
+                <button
+                    type="button"
+                    id="sound-toggle-btn"
+                    onclick="toggleSound()"
+                    title="تشغيل أو كتم المؤثرات الصوتية التقنية"
+                    class="p-2 rounded-xl bg-slate-100 hover:bg-babTeal-light text-babTeal-dark border border-slate-200 transition cursor-pointer"
+                >
+                    <svg id="sound-on-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="sound-off-icon" class="w-5 h-5 hidden text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- شريط التنقل الأفقي بين الأقسام الأربعة -->
+        <nav class="bg-slate-50 border-t border-slate-200">
+            <div class="max-w-7xl mx-auto px-3 py-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" onclick="switchTab('lesson')" id="tab-lesson" class="nav-tab py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-babTeal text-white shadow-xs cursor-pointer">
+                    1. شرح المشروع والمحاكي
+                </button>
+                <button type="button" onclick="switchTab('activity')" id="tab-activity" class="nav-tab py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer">
+                    2. النشاط العملي والمختبر
+                </button>
+                <button type="button" onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer">
+                    3. مسابقة المليون المعرفي
+                </button>
+                <button type="button" onclick="switchTab('certificate')" id="tab-certificate" class="nav-tab py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer">
+                    4. شهادة التقدير
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- المحتوى الرئيسي الأفقي الواضح -->
+    <!-- ===================================================================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-5">
+
+        <!-- بانر تنويه القيمة الشهرية -->
+        <div class="bg-gradient-to-l from-babTeal-dark via-babTeal to-babGreen-dark text-white rounded-2xl p-4 mb-6 shadow-sm border border-babGreen/30 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="text-center md:text-right">
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-2">
+                    <span class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-0.5 rounded-full">تنويه القيمة الشهرية</span>
+                    <h2 class="text-base sm:text-lg font-black">« اللغة العربية هوية وانتماء »</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-babTeal-light mt-1">
+                    نعتز بلغتنا العربية لغة القرآن والهوية الوطنية السعودية، ونحرص على صياغة رسائل الإدخال والمخرجات في برامجنا بلغة عربية سليمة وواضحة.
+                </p>
+            </div>
+            <div class="bg-white/15 border border-white/25 rounded-xl px-4 py-2 text-center shrink-0 text-xs font-extrabold">
+                مدارس باب المعرفة • القسم المتوسط والثانوي
+            </div>
+        </div>
+
+        <!-- ***************************************************************** -->
+        <!-- القسم 1: شرح المشروع + الخوارزمية + المخطط + بايثون + المحاكي -->
+        <!-- ***************************************************************** -->
+        <section id="section-lesson" class="space-y-6">
+            <!-- فكرة المشروع والمدخلات والعمليات والمخرجات -->
+            <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                    <div>
+                        <span class="bg-babGreen-light text-babGreen-dark text-xs font-extrabold px-3 py-1 rounded-full">الكتاب المدرسي • صفحة 161</span>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1.5">مشروع الوحدة: حساب تكلفة وأقساط الأجهزة الإلكترونية وملحقاتها</h2>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-amber-900">
+                        طريقة السداد: دفع 30% مقدماً والباقي على 6 أقساط متساوية
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="w-9 h-9 rounded-xl bg-babTeal text-white flex items-center justify-center font-black mb-2.5">1</div>
+                        <h3 class="font-extrabold text-slate-800 mb-1">المدخلات (Inputs)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            قراءة <strong>سعر الجهاز الإلكتروني</strong> وقراءة <strong>سعر ملحقاته</strong> من المستخدم.
+                        </p>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="w-9 h-9 rounded-xl bg-babGreen text-white flex items-center justify-center font-black mb-2.5">2</div>
+                        <h3 class="font-extrabold text-slate-800 mb-1">العمليات الحسابية (Process)</h3>
+                        <ul class="text-sm text-slate-600 space-y-1 list-disc list-inside">
+                            <li>التكلفة الإجمالية = سعر الجهاز + سعر الملحقات</li>
+                            <li>المبلغ المقدم = التكلفة الإجمالية × 0.30 (30%)</li>
+                            <li>المتبقي للأقساط = التكلفة الإجمالية - المبلغ المقدم</li>
+                            <li>قيمة القسط الواحد = المتبقي ÷ 6</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        <div class="w-9 h-9 rounded-xl bg-babTeal-dark text-white flex items-center justify-center font-black mb-2.5">3</div>
+                        <h3 class="font-extrabold text-slate-800 mb-1">المخرجات (Outputs)</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            حساب وعرض: <strong>التكلفة الإجمالية</strong>، <strong>المبلغ الواجب دفعه مقدماً</strong>، و<strong>قيمة كل قسط</strong>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- صف أفقي يجمع الخوارزمية والمخطط الانسيابي وكود بايثون -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <!-- الخوارزمية والمخطط الانسيابي -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200">
+                        <h3 class="text-lg font-extrabold text-slate-800 mb-3 flex items-center gap-2">
+                            <span class="bg-babTeal text-white text-xs px-2.5 py-1 rounded-lg">1</span>
+                            <span>الخوارزمية (Algorithm)</span>
+                        </h3>
+                        <ol class="space-y-2 text-sm">
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 font-bold">1. البداية.</li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">2. اقرأ سعر الجهاز الإلكتروني (<code dir="ltr" class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">device_price</code>) وسعر الملحقات (<code dir="ltr" class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">accessories_price</code>).</li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">3. احسب التكلفة الإجمالية: <code dir="ltr" class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">total = device + acc</code>.</li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">4. احسب المبلغ المقدم (30%): <code dir="ltr" class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">down = total * 0.30</code>.</li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">5. احسب قيمة كل قسط (6 أقساط): <code dir="ltr" class="bg-slate-200 px-1.5 py-0.5 rounded text-xs">installment = (total - down) / 6</code>.</li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">6. اطبع التكلفة الإجمالية، المبلغ المقدم، وقيمة كل قسط.</li>
+                            <li class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 font-bold">7. النهاية.</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-white rounded-3xl p-5 shadow-xs border border-slate-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-extrabold text-slate-800">2. المخطط الانسيابي (Flowchart)</h3>
+                            <span class="text-xs text-babTeal font-bold">انقر على الشكل للشرح</span>
+                        </div>
+                        <div id="flowchart-info" class="bg-babTeal-light/70 border border-babTeal/30 rounded-xl p-3 text-xs sm:text-sm text-babTeal-dark font-bold mb-3 text-center">
+                            انقر على أي شكل في المخطط الانسيابي لمعرفة دلالته البرمجية.
+                        </div>
+                        <div class="flex justify-center bg-slate-50 rounded-2xl p-3 border border-slate-200">
+                            <svg class="w-full max-w-[290px] h-auto" viewBox="0 0 300 410" xmlns="http://www.w3.org/2000/svg">
+                                <g class="cursor-pointer hover:opacity-85" onclick="showFlowInfo('الشكل البيضاوي: يمثل نقطة البداية أو النهاية في المخطط الانسيابي.')">
+                                    <rect x="95" y="10" width="110" height="34" rx="17" fill="#2E7D32"/>
+                                    <text x="150" y="32" fill="white" font-size="13" font-weight="bold" text-anchor="middle">البداية</text>
+                                </g>
+                                <line x1="150" y1="44" x2="150" y2="66" stroke="#64748B" stroke-width="2"/>
+
+                                <g class="cursor-pointer hover:opacity-85" onclick="showFlowInfo('متوازي الأضلاع: يمثل عمليات الإدخال (قراءة سعر الجهاز والملحقات) أو الإخراج (طباعة النتائج).')">
+                                    <polygon points="50,66 270,66 250,108 30,108" fill="#0097A7"/>
+                                    <text x="150" y="92" fill="white" font-size="12" font-weight="bold" text-anchor="middle">اقرأ سعر الجهاز والملحقات</text>
+                                </g>
+                                <line x1="150" y1="108" x2="150" y2="130" stroke="#64748B" stroke-width="2"/>
+
+                                <g class="cursor-pointer hover:opacity-85" onclick="showFlowInfo('المستطيل: يمثل العمليات الحسابية والمعالجة وتخزين النتائج في المتغيرات.')">
+                                    <rect x="28" y="130" width="244" height="114" rx="8" fill="#006064"/>
+                                    <text x="150" y="156" fill="#E0F7FA" font-size="12" font-weight="bold" text-anchor="middle">الإجمالي = سعر الجهاز + الملحقات</text>
+                                    <line x1="48" y1="168" x2="252" y2="168" stroke="#0097A7" stroke-width="1"/>
+                                    <text x="150" y="191" fill="#E0F7FA" font-size="12" font-weight="bold" text-anchor="middle">المقدم = الإجمالي × 0.30</text>
+                                    <line x1="48" y1="203" x2="252" y2="203" stroke="#0097A7" stroke-width="1"/>
+                                    <text x="150" y="227" fill="#E0F7FA" font-size="12" font-weight="bold" text-anchor="middle">القسط = (الإجمالي - المقدم) ÷ 6</text>
+                                </g>
+                                <line x1="150" y1="244" x2="150" y2="268" stroke="#64748B" stroke-width="2"/>
+
+                                <g class="cursor-pointer hover:opacity-85" onclick="showFlowInfo('متوازي الأضلاع: يعرض هنا المخرجات الثلاث (التكلفة الإجمالية، المبلغ المقدم، قيمة كل قسط).')">
+                                    <polygon points="45,268 275,268 255,312 25,312" fill="#0097A7"/>
+                                    <text x="150" y="295" fill="white" font-size="11.5" font-weight="bold" text-anchor="middle">اطبع الإجمالي، المقدم، والقسط</text>
+                                </g>
+                                <line x1="150" y1="312" x2="150" y2="338" stroke="#64748B" stroke-width="2"/>
+
+                                <g class="cursor-pointer hover:opacity-85" onclick="showFlowInfo('الشكل البيضاوي: يمثل نهاية تنفيذ البرنامج.')">
+                                    <rect x="95" y="338" width="110" height="34" rx="17" fill="#2E7D32"/>
+                                    <text x="150" y="360" fill="white" font-size="13" font-weight="bold" text-anchor="middle">النهاية</text>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- كود بايثون التفاعلي + محاكي التشغيل الفوري -->
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xs border border-slate-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h3 class="text-lg font-extrabold text-slate-800">3. المقطع البرمجي بلغة بايثون (Python)</h3>
+                            <span class="text-xs bg-slate-100 text-slate-600 font-bold px-3 py-1 rounded-full">انقر على أي سطر لشرحه</span>
+                        </div>
+
+                        <div id="code-line-explanation" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs sm:text-sm text-amber-900 font-bold mb-4">
+                            💡 انقر على أي سطر من الكود البرمجي أدناه لمعرفة شرحه ووظيفته.
+                        </div>
+
+                        <div dir="ltr" class="bg-slate-900 text-slate-100 rounded-2xl p-4 font-mono text-xs sm:text-sm overflow-x-auto space-y-1.5">
+                            <div class="text-slate-400 select-none"># برنامج حساب تكلفة وأقساط الأجهزة الإلكترونية - مدارس باب المعرفة</div>
+                            <div onclick="explainCode(1)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-sky-400">device_price</span> = <span class="text-amber-300">float</span>(<span class="text-purple-400">input</span>(<span class="text-emerald-400">"أدخل سعر الجهاز الإلكتروني: "</span>))
+                            </div>
+                            <div onclick="explainCode(2)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-sky-400">accessories_price</span> = <span class="text-amber-300">float</span>(<span class="text-purple-400">input</span>(<span class="text-emerald-400">"أدخل سعر الملحقات: "</span>))
+                            </div>
+                            <div onclick="explainCode(3)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-sky-400">total_cost</span> = device_price + accessories_price
+                            </div>
+                            <div onclick="explainCode(4)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-sky-400">down_payment</span> = total_cost * <span class="text-orange-400">0.30</span>
+                            </div>
+                            <div onclick="explainCode(5)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-sky-400">installment</span> = (total_cost - down_payment) / <span class="text-orange-400">6</span>
+                            </div>
+                            <div onclick="explainCode(6)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-purple-400">print</span>(<span class="text-emerald-400">"التكلفة الإجمالية:"</span>, total_cost)
+                            </div>
+                            <div onclick="explainCode(7)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-purple-400">print</span>(<span class="text-emerald-400">"المبلغ الواجب دفعه مقدماً (30%):"</span>, down_payment)
+                            </div>
+                            <div onclick="explainCode(8)" class="cursor-pointer hover:bg-slate-800 px-2.5 py-1.5 rounded transition">
+                                <span class="text-purple-400">print</span>(<span class="text-emerald-400">"قيمة كل قسط (6 أقساط):"</span>, <span class="text-amber-300">round</span>(installment, <span class="text-orange-400">2</span>))
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- محاكي تشغيل فوري -->
+                    <div class="bg-gradient-to-br from-babTeal-dark to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-extrabold">محاكي تشغيل بايثون الفوري</h3>
+                            <span class="text-xs bg-white/15 px-3 py-1 rounded-full font-bold">حساب مباشر ومقارنة</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-xs font-bold text-babTeal-light mb-1">سعر الجهاز الإلكتروني (ريال):</label>
+                                <input type="number" id="sim-device" value="1200" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-bold focus:outline-none focus:border-amber-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-babTeal-light mb-1">سعر الملحقات (ريال):</label>
+                                <input type="number" id="sim-acc" value="300" min="0" step="any" class="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white font-bold focus:outline-none focus:border-amber-400">
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="runPythonSimulator()" class="w-full bg-babGreen hover:bg-babGreen-dark text-white font-extrabold py-3 px-4 rounded-xl shadow transition cursor-pointer mb-4">
+                            ▶ تشغيل الكود وعرض المخرجات
+                        </button>
+
+                        <div id="sim-output" class="bg-black/45 border border-white/10 rounded-2xl p-4 font-mono text-sm space-y-1.5">
+                            <div class="text-emerald-400 text-xs">>>> أدخل القيم ثم اضغط تشغيل لرؤية التكلفة الإجمالية والمقدم وقيمة كل قسط.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" onclick="switchTab('activity')" class="bg-babTeal hover:bg-babTeal-dark text-white font-extrabold py-3 px-6 rounded-2xl shadow-sm transition cursor-pointer">
+                    الانتقال إلى النشاط العملي ومختبر التحقق ←
+                </button>
+            </div>
+        </section>
+
+        <!-- ***************************************************************** -->
+        <!-- القسم 2: النشاط العملي ومختبر التحقق + تحدي ضريبة 15% -->
+        <!-- ***************************************************************** -->
+        <section id="section-activity" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- نشاط ترتيب خطوات الخوارزمية -->
+                <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-babTeal-light text-babTeal-dark text-xs font-extrabold px-3 py-1 rounded-full">النشاط الأول</span>
+                            <button type="button" onclick="resetOrderActivity()" class="text-xs text-slate-500 hover:text-babTeal font-bold underline cursor-pointer">إعادة ترتيب</button>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-800 mb-1.5">رتب خطوات الخوارزمية بالترتيب الصحيح</h3>
+                        <p class="text-sm text-slate-600 mb-4">انقر على الخطوات من الأعلى لبناء الترتيب الصحيح للخوارزمية:</p>
+
+                        <div id="scrambled-steps" class="space-y-2 mb-4"></div>
+
+                        <div class="bg-slate-50 border-2 border-dashed border-babTeal/40 rounded-2xl p-4 min-h-[160px]">
+                            <h4 class="text-xs font-extrabold text-babTeal-dark mb-2">ترتيبك للخطوات:</h4>
+                            <ol id="ordered-steps-list" class="space-y-1.5 text-sm"></ol>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div id="order-feedback" class="hidden p-3 rounded-xl text-sm font-bold mb-3"></div>
+                        <button type="button" onclick="checkOrderActivity()" class="w-full bg-babTeal hover:bg-babTeal-dark text-white font-extrabold py-3 rounded-xl shadow transition cursor-pointer">
+                            تحقق من صحة الترتيب
+                        </button>
+                    </div>
+                </div>
+
+                <!-- مختبر المقارنة اليدوية مع البرنامج -->
+                <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <span class="bg-babGreen-light text-babGreen-dark text-xs font-extrabold px-3 py-1 rounded-full">النشاط الثاني • الخطوة 4 في الكتاب</span>
+                        <h3 class="text-xl font-extrabold text-slate-800 mt-2 mb-1.5">مختبر التحقق ومقارنة النتيجتين</h3>
+                        <p class="text-sm text-slate-600 mb-4">أجرِ الحسابات على الورق ثم أدخل نتائجك لمقارنتها بمخرجات البرنامج:</p>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 flex items-center justify-around text-center">
+                            <div>
+                                <span class="block text-xs text-amber-800 font-bold">سعر الجهاز</span>
+                                <span class="text-xl font-black text-amber-900">800 ريال</span>
+                            </div>
+                            <div class="text-xl font-black text-amber-500">+</div>
+                            <div>
+                                <span class="block text-xs text-amber-800 font-bold">سعر الملحقات</span>
+                                <span class="text-xl font-black text-amber-900">200 ريال</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">1. التكلفة الإجمالية (ريال):</label>
+                                <input type="number" id="lab-total" placeholder="مثال: 1000" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-babGreen outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">2. المبلغ الواجب دفعه مقدماً 30% (ريال):</label>
+                                <input type="number" id="lab-down" placeholder="مثال: 300" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-babGreen outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">3. قيمة القسط الواحد على 6 أشهر (ريال):</label>
+                                <input type="number" id="lab-inst" step="any" placeholder="مثال: 116.67" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-babGreen outline-none font-bold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div id="lab-feedback" class="hidden p-3 rounded-xl text-sm font-bold mb-3"></div>
+                        <button type="button" onclick="checkLabActivity()" class="w-full bg-babGreen hover:bg-babGreen-dark text-white font-extrabold py-3 rounded-xl shadow transition cursor-pointer">
+                            قارن حساباتك بمخرجات البرنامج
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تحدي إضافي: حساب ضريبة القيمة المضافة 15% -->
+            <div class="bg-white rounded-3xl p-6 shadow-xs border border-slate-200">
+                <h3 class="text-lg font-extrabold text-slate-800 mb-1">تحدي إثرائي: إضافة ضريبة القيمة المضافة (15%)</h3>
+                <p class="text-sm text-slate-600 mb-4">إذا أردنا إضافة ضريبة القيمة المضافة 15% على التكلفة الإجمالية، فما الإجمالي شامل الضريبة؟</p>
+
+                <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+                    <div class="bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
+                        التكلفة الإجمالية قبل الضريبة: <span class="text-babTeal-dark font-black">1000 ريال</span>
+                    </div>
+                    <input type="number" id="vat-input" placeholder="أدخل الإجمالي شامل الضريبة 15%..." class="flex-grow px-4 py-2.5 rounded-xl border border-slate-300 focus:border-babTeal outline-none font-bold">
+                    <button type="button" onclick="checkVatChallenge()" class="bg-babTeal-dark hover:bg-babTeal text-white font-extrabold px-5 py-2.5 rounded-xl transition cursor-pointer shrink-0">
+                        تحقق من النتيجة
+                    </button>
+                </div>
+                <div id="vat-feedback" class="hidden mt-3 p-3 rounded-xl text-sm font-bold"></div>
+            </div>
+
+            <div class="flex justify-between">
+                <button type="button" onclick="switchTab('lesson')" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-5 rounded-2xl transition cursor-pointer">
+                    ← السابق: شرح الدرس
+                </button>
+                <button type="button" onclick="switchTab('quiz')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold py-3 px-6 rounded-2xl shadow-xs transition cursor-pointer">
+                    الانتقال إلى مسابقة المليون المعرفي ←
+                </button>
+            </div>
+        </section>
+
+        <!-- ***************************************************************** -->
+        <!-- القسم 3: مسابقة "من سيربح المليون البرمجي" (8 أسئلة مبسطة) -->
+        <!-- ***************************************************************** -->
+        <section id="section-quiz" class="hidden">
+            <div class="bg-gradient-to-b from-slate-900 via-babTeal-deep to-slate-950 text-white rounded-3xl p-4 sm:p-7 shadow-xl border-2 border-babTeal/40">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
+                    <div>
+                        <span class="bg-amber-400 text-slate-900 text-xs font-black px-3 py-1 rounded-full">الاختبار النهائي التفاعلي</span>
+                        <h2 class="text-xl sm:text-2xl font-black text-amber-300 mt-1">مسابقة من سيربح المليون البرمجي</h2>
+                        <p class="text-xs text-babTeal-light">المتسابق: <span id="quiz-student-name" class="font-bold text-white">طالب متميز</span></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="lifeline-5050" onclick="useLifeline5050()" class="px-3 py-2 rounded-xl bg-babTeal/30 hover:bg-babTeal/50 border border-amber-400/60 text-amber-300 font-extrabold text-xs transition cursor-pointer">
+                            50:50
+                        </button>
+                        <button type="button" id="lifeline-hint" onclick="useLifelineHint()" class="px-3 py-2 rounded-xl bg-babTeal/30 hover:bg-babTeal/50 border border-amber-400/60 text-amber-300 font-extrabold text-xs transition cursor-pointer">
+                            تلميح ذكي
+                        </button>
+                        <button type="button" id="lifeline-skip" onclick="useLifelineSkip()" class="px-3 py-2 rounded-xl bg-babTeal/30 hover:bg-babTeal/50 border border-amber-400/60 text-amber-300 font-extrabold text-xs transition cursor-pointer">
+                            تغيير السؤال
+                        </button>
+                        <button type="button" onclick="toggleAnswersBank()" class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs transition cursor-pointer">
+                            بنك الأسئلة والإجابات
+                        </button>
+                    </div>
+                </div>
+
+                <!-- بنك الأسئلة والإجابات النموذجية -->
+                <div id="answers-bank-modal" class="hidden bg-slate-800/95 border-2 border-amber-400 rounded-2xl p-5 mb-6">
+                    <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+                        <h4 class="text-base font-black text-amber-300">بنك الأسئلة والإجابات النموذجية</h4>
+                        <button type="button" onclick="toggleAnswersBank()" class="bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold px-3 py-1 rounded-lg cursor-pointer">إغلاق ✕</button>
+                    </div>
+                    <div id="answers-bank-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm"></div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div id="quiz-hint-box" class="hidden bg-amber-500/20 border border-amber-400 rounded-2xl p-3.5 text-sm text-amber-200 font-bold"></div>
+
+                        <div class="bg-slate-800/90 border-2 border-amber-400/70 rounded-2xl p-6 text-center">
+                            <span id="question-counter" class="inline-block bg-white/10 text-amber-300 text-xs font-bold px-3 py-1 rounded-full mb-2">السؤال 1 من 8</span>
+                            <h3 id="quiz-question-text" class="text-lg sm:text-xl font-extrabold leading-relaxed text-white">جاري تحميل السؤال...</h3>
+                        </div>
+
+                        <div id="quiz-options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+                        <div id="quiz-feedback-area" class="hidden bg-white/10 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-white/20">
+                            <p id="quiz-feedback-msg" class="font-bold text-sm"></p>
+                            <button type="button" id="quiz-next-btn" onclick="nextQuizQuestion()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold py-2.5 px-6 rounded-xl transition cursor-pointer shrink-0">
+                                السؤال التالي
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 bg-slate-900/90 border border-babTeal/40 rounded-2xl p-4">
+                        <h4 class="text-center text-xs font-extrabold text-amber-400 mb-3 border-b border-white/10 pb-2">سلم النقاط (8 مستويات)</h4>
+                        <ul id="prize-ladder" class="space-y-1.5 text-xs sm:text-sm font-bold"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ***************************************************************** -->
+        <!-- القسم 4: شهادة التقدير الرسمية -->
+        <!-- ***************************************************************** -->
+        <section id="section-certificate" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-4 sm:p-6 shadow-xs border border-slate-200 flex flex-wrap items-center justify-between gap-4 no-print">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-800">شهادة التقدير والتميز البرمجي</h2>
+                    <p class="text-sm text-slate-600">يمكنك طباعة الشهادة أو حفظها كملف PDF مباشرة.</p>
+                </div>
+                <button type="button" onclick="window.print()" class="bg-babTeal hover:bg-babTeal-dark text-white font-extrabold py-3 px-6 rounded-2xl shadow transition cursor-pointer">
+                    طباعة الشهادة / حفظ PDF
+                </button>
+            </div>
+
+            <div id="certificate-printable" class="certificate-frame rounded-2xl p-7 sm:p-10 max-w-4xl mx-auto text-center bg-white">
+                <div class="flex flex-col items-center justify-center mb-3">
+                    <svg class="w-16 h-16 mb-1.5" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M25 98 C25 48, 45 18, 60 12 C75 18, 95 48, 95 98" stroke="#0097A7" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M36 98 C36 58, 50 34, 60 28 C70 34, 84 58, 84 98" stroke="#2E7D32" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M60 94 V64" stroke="#4CAF50" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M60 76 L44 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M60 76 L76 62" stroke="#4CAF50" stroke-width="4.5" stroke-linecap="round"/>
+                    </svg>
+                    <h3 class="text-lg sm:text-xl font-extrabold text-slate-800">مدارس باب المعرفة الأهلية - القسم المتوسط والثانوي</h3>
+                    <p class="text-xs font-bold text-babTeal">بالرمال - الرياض</p>
+                    <div class="mt-2 inline-flex items-center gap-2 bg-babGreen-light border border-babGreen/30 px-4 py-1 rounded-full">
+                        <span class="text-xs font-bold text-babGreen-dark">القيمة الشهرية:</span>
+                        <span class="text-xs font-black text-babTeal-dark">« اللغة العربية هوية وانتماء »</span>
+                    </div>
+                </div>
+
+                <div class="inline-block bg-gradient-to-r from-babTeal to-babGreen-dark text-white px-7 py-2 rounded-full text-lg sm:text-2xl font-black my-3">
+                    شهادة شكر وتقدير
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-600 font-medium">تمنح مدارس باب المعرفة الأهلية (القسم المتوسط والثانوي) هذه الشهادة للطالب:</p>
+
+                <div class="my-3 py-2.5 border-y-2 border-babTeal/30 bg-babTeal-light/30 rounded-xl">
+                    <h1 id="cert-student-name" class="text-2xl sm:text-4xl font-black text-babTeal-dark">طالب متميز</h1>
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed max-w-2xl mx-auto mb-5">
+                    تقديراً لتفاعله وإتمامه <strong>مشروع الوحدة: البرمجة بلغة بايثون (تصميم الخوارزمية والمخطط الانسيابي وحساب تكلفة وأقساط الأجهزة الإلكترونية)</strong> ومشاركته في مسابقة التحدي المعرفي.
+                </p>
+
+                <div class="inline-flex flex-wrap items-center justify-center gap-4 bg-amber-50 border border-amber-300 px-5 py-2.5 rounded-2xl mb-6 text-sm">
+                    <div>
+                        <span class="text-xs font-bold text-amber-800 block">الرصيد المعرفي</span>
+                        <span id="cert-score" class="font-black text-babGreen-dark">1,000,000 نقطة برمجية</span>
+                    </div>
+                    <div class="h-7 w-px bg-amber-300 hidden sm:block"></div>
+                    <div>
+                        <span class="text-xs font-bold text-amber-800 block">التقدير</span>
+                        <span id="cert-grade" class="font-black text-babTeal-dark">ممتاز</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-200 text-xs sm:text-sm font-bold text-slate-700">
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-babTeal text-xs">معلم المادة</p>
+                        <p class="text-slate-900 font-extrabold mt-0.5">أ. محمد حلمي</p>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-babGreen-dark text-xs">وكيل المدرسة</p>
+                        <p class="text-slate-900 font-extrabold mt-0.5">أ. سعيد بن سيف القحطاني</p>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <p class="text-babTeal-dark text-xs">مدير المدرسة</p>
+                        <p class="text-slate-900 font-extrabold mt-0.5">أ. سهل بن فهد العتيبي</p>
+                    </div>
+                </div>
+
+                <div class="mt-4 text-xs font-bold text-slate-500">
+                    تاريخ الإصدار: <span id="cert-date" class="text-slate-800"></span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- التذييل (Footer) -->
+    <!-- ===================================================================== -->
+    <footer class="bg-babTeal text-white text-center py-4 px-4 mt-8 no-print">
+        <p class="font-extrabold text-sm sm:text-base">مدارس باب المعرفة الأهلية - القسم المتوسط والثانوي (بالرمال - الرياض)</p>
+        <p class="text-xs text-babTeal-light mt-1">
+            المعلم: أ. محمد حلمي • وكيل المدرسة: أ. سعيد بن سيف القحطاني • مدير المدرسة: أ. سهل بن فهد العتيبي
+        </p>
+        <p class="text-[11px] text-amber-200 font-bold mt-1">القيمة الشهرية: اللغة العربية هوية وانتماء</p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- البرمجة التفاعلية والمؤثرات الصوتية البرمجية (Web Audio API) -->
+    <!-- ===================================================================== -->
+    <script>
+        let studentName = "طالب متميز";
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // تهيئة مؤثرات صوتية برمجية بسيطة ونظيفة عبر Web Audio API
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, duration, type = 'sine', delay = 0) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+                gain.gain.setValueAtTime(0.08, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration);
+            } catch (e) {
+                // تجاهل أخطاء الصوت في المتصفحات المقيدة
+            }
+        }
+
+        function playSoundEffect(kind) {
+            if (kind === 'click') {
+                playTone(520, 0.08, 'triangle', 0);
+            } else if (kind === 'success') {
+                playTone(587.33, 0.14, 'triangle', 0);
+                playTone(880, 0.22, 'triangle', 0.12);
+            } else if (kind === 'error') {
+                playTone(220, 0.25, 'sawtooth', 0);
+            } else if (kind === 'win') {
+                playTone(523.25, 0.14, 'triangle', 0);
+                playTone(659.25, 0.14, 'triangle', 0.13);
+                playTone(783.99, 0.14, 'triangle', 0.26);
+                playTone(1046.5, 0.35, 'triangle', 0.39);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-on-icon').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('sound-off-icon').classList.toggle('hidden', soundEnabled);
+            if (soundEnabled) playTone(600, 0.08, 'sine', 0);
+        }
+
+        // تحديث اسم الطالب في جميع أجزاء التطبيق
+        function applyStudentName(rawName) {
+            const clean = (rawName || "").trim();
+            studentName = clean.length > 0 ? clean : "طالب متميز";
+
+            document.getElementById('header-student-name').textContent = studentName;
+            document.getElementById('quiz-student-name').textContent = studentName;
+            document.getElementById('cert-student-name').textContent = studentName;
+        }
+
+        // الدخول الفوري إلى التطبيق عند إرسال النموذج أو النقر على الزر
+        function handleEnterApp(event) {
+            if (event) event.preventDefault();
+            enterApplication();
+        }
+
+        function enterApplication() {
+            const inputEl = document.getElementById('student-name-input');
+            applyStudentName(inputEl ? inputEl.value : "");
+
+            const welcomeScreen = document.getElementById('welcome-screen');
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'none';
+            }
+            playSoundEffect('success');
+        }
+
+        // تعديل اسم الطالب في أي وقت من الشريط العلوي
+        function openEditStudentName() {
+            playSoundEffect('click');
+            const inputEl = document.getElementById('student-name-input');
+            if (inputEl) {
+                inputEl.value = studentName === "طالب متميز" ? "" : studentName;
+            }
+            const welcomeScreen = document.getElementById('welcome-screen');
+            if (welcomeScreen) {
+                welcomeScreen.style.display = 'flex';
+                setTimeout(() => inputEl && inputEl.focus(), 50);
+            }
+        }
+
+        // التنقل بين الأقسام الأربعة
+        function switchTab(tabName) {
+            playSoundEffect('click');
+            const sections = ['lesson', 'activity', 'quiz', 'certificate'];
+            sections.forEach(sec => {
+                const secEl = document.getElementById(`section-${sec}`);
+                const tabEl = document.getElementById(`tab-${sec}`);
+                if (secEl) secEl.classList.toggle('hidden', sec !== tabName);
+                if (tabEl) {
+                    if (sec === tabName) {
+                        tabEl.className = "nav-tab py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-babTeal text-white shadow-xs cursor-pointer";
+                    } else {
+                        tabEl.className = "nav-tab py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition bg-white text-slate-700 hover:bg-babTeal-light/50 border border-slate-200 cursor-pointer";
+                    }
+                }
+            });
+
+            if (tabName === 'certificate') {
+                applyStudentName(studentName);
+                const today = new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+                document.getElementById('cert-date').textContent = today;
+            }
+        }
+
+        // شرح أشكال المخطط الانسيابي
+        function showFlowInfo(msg) {
+            playSoundEffect('click');
+            document.getElementById('flowchart-info').textContent = msg;
+        }
+
+        // شرح أسطر كود بايثون عند النقر
+        function explainCode(lineNum) {
+            playSoundEffect('click');
+            const explanations = {
+                1: "السطر 1: يقرأ سعر الجهاز الإلكتروني من المستخدم بواسطة input() ويحوله إلى عدد عشري float() ليُخزن في المتغير device_price.",
+                2: "السطر 2: يقرأ سعر الملحقات من المستخدم ويحوله إلى عدد عشري float() ليُخزن في المتغير accessories_price.",
+                3: "السطر 3: يجمع سعر الجهاز وسعر الملحقات لحساب التكلفة الإجمالية وتخزينها في total_cost.",
+                4: "السطر 4: يحسب المبلغ الواجب دفعه مقدماً (30% أي 0.30) من التكلفة الإجمالية.",
+                5: "السطر 5: يطرح المبلغ المقدم من التكلفة الإجمالية ثم يقسم الباقي على 6 لحساب قيمة كل قسط.",
+                6: "السطر 6: يطبع التكلفة الإجمالية على الشاشة باستخدام دالة print().",
+                7: "السطر 7: يطبع المبلغ الواجب دفعه مقدماً (30%) على الشاشة.",
+                8: "السطر 8: يطبع قيمة كل قسط مقربة إلى منزلتين عشريتين باستخدام دالة round()."
+            };
+            document.getElementById('code-line-explanation').textContent = explanations[lineNum] || "";
+        }
+
+        // محاكي تشغيل بايثون الفوري
+        function runPythonSimulator() {
+            playSoundEffect('success');
+            const device = parseFloat(document.getElementById('sim-device').value);
+            const acc = parseFloat(document.getElementById('sim-acc').value);
+            const outEl = document.getElementById('sim-output');
+
+            if (isNaN(device) || isNaN(acc) || device < 0 || acc < 0) {
+                outEl.innerHTML = `<div class="text-rose-400 font-bold">>>> خطأ: يرجى إدخال أرقام صحيحة موجبة لسعر الجهاز والملحقات.</div>`;
+                return;
+            }
+
+            const total = device + acc;
+            const downPayment = total * 0.30;
+            const remaining = total - downPayment;
+            const installment = remaining / 6;
+
+            outEl.innerHTML = `
+                <div class="text-slate-300 text-xs mb-2">>>> تم تنفيذ البرنامج بنجاح للطالب: <span class="text-amber-300 font-bold">${studentName}</span></div>
+                <div class="text-emerald-300">التكلفة الإجمالية: <span class="font-black text-white">${total.toFixed(2)}</span> ريال</div>
+                <div class="text-sky-300">المبلغ الواجب دفعه مقدماً (30%): <span class="font-black text-white">${downPayment.toFixed(2)}</span> ريال</div>
+                <div class="text-amber-300">قيمة كل قسط (6 أقساط متساوية): <span class="font-black text-white">${installment.toFixed(2)}</span> ريال</div>
+            `;
+        }
+
+        // النشاط الأول: ترتيب خطوات الخوارزمية
+        const correctAlgorithmSteps = [
+            "البداية",
+            "قراءة سعر الجهاز الإلكتروني وسعر الملحقات",
+            "حساب التكلفة الإجمالية = الجهاز + الملحقات",
+            "حساب المبلغ المقدم (30%) = التكلفة الإجمالية × 0.30",
+            "حساب قيمة كل قسط = (التكلفة الإجمالية - المقدم) ÷ 6",
+            "طباعة التكلفة الإجمالية والمقدم وقيمة القسط",
+            "النهاية"
+        ];
+
+        let userOrderedSteps = [];
+
+        function initOrderActivity() {
+            userOrderedSteps = [];
+            document.getElementById('ordered-steps-list').innerHTML = '';
+            document.getElementById('order-feedback').classList.add('hidden');
+
+            const scrambledContainer = document.getElementById('scrambled-steps');
+            scrambledContainer.innerHTML = '';
+
+            const shuffled = [...correctAlgorithmSteps].sort(() => Math.random() - 0.5);
+            shuffled.forEach(stepText => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = "w-full text-right bg-slate-50 hover:bg-babTeal-light border border-slate-200 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 transition cursor-pointer";
+                btn.textContent = stepText;
+                btn.onclick = () => {
+                    playSoundEffect('click');
+                    btn.disabled = true;
+                    btn.classList.add('opacity-40', 'cursor-not-allowed');
+                    userOrderedSteps.push(stepText);
+                    renderOrderedSteps();
+                };
+                scrambledContainer.appendChild(btn);
+            });
+        }
+
+        function renderOrderedSteps() {
+            const list = document.getElementById('ordered-steps-list');
+            list.innerHTML = '';
+            userOrderedSteps.forEach((step, idx) => {
+                const li = document.createElement('li');
+                li.className = "bg-white border border-babTeal/30 px-3 py-1.5 rounded-lg font-bold text-babTeal-dark";
+                li.textContent = `${idx + 1}. ${step}`;
+                list.appendChild(li);
+            });
+        }
+
+        function resetOrderActivity() {
+            playSoundEffect('click');
+            initOrderActivity();
+        }
+
+        function checkOrderActivity() {
+            const fb = document.getElementById('order-feedback');
+            fb.classList.remove('hidden');
+
+            if (userOrderedSteps.length !== correctAlgorithmSteps.length) {
+                playSoundEffect('error');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-amber-50 text-amber-900 border border-amber-200";
+                fb.textContent = "يرجى اختيار جميع الخطوات السبع أولاً ثم التحقق.";
+                return;
+            }
+
+            const isAllCorrect = correctAlgorithmSteps.every((val, i) => userOrderedSteps[i] === val);
+            if (isAllCorrect) {
+                playSoundEffect('success');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-emerald-50 text-emerald-900 border border-emerald-200";
+                fb.textContent = `ممتاز يا ${studentName}! ترتيبك للخوارزمية صحيح تماماً من البداية حتى النهاية.`;
+            } else {
+                playSoundEffect('error');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-rose-50 text-rose-900 border border-rose-200";
+                fb.textContent = "هناك خطوة غير مرتبة في مكانها الصحيح. اضغط (إعادة ترتيب) وحاول مرة أخرى.";
+            }
+        }
+
+        // النشاط الثاني: التحقق اليدوي مع البرنامج (800 + 200)
+        function checkLabActivity() {
+            const totalVal = parseFloat(document.getElementById('lab-total').value);
+            const downVal = parseFloat(document.getElementById('lab-down').value);
+            const instVal = parseFloat(document.getElementById('lab-inst').value);
+            const fb = document.getElementById('lab-feedback');
+            fb.classList.remove('hidden');
+
+            // الإجمالي = 1000، المقدم 30% = 300، المتبقي = 700، القسط على 6 = 116.666...
+            const okTotal = Math.abs(totalVal - 1000) < 0.05;
+            const okDown = Math.abs(downVal - 300) < 0.05;
+            const okInst = Math.abs(instVal - 116.67) < 0.1;
+
+            if (okTotal && okDown && okInst) {
+                playSoundEffect('success');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-emerald-50 text-emerald-900 border border-emerald-200";
+                fb.textContent = `أحسنت يا ${studentName}! حساباتك اليدوية تطابق مخرجات البرنامج تماماً: الإجمالي 1000 ريال، المقدم 300 ريال، والقسط 116.67 ريال تقريباً.`;
+            } else {
+                playSoundEffect('error');
+                fb.className = "p-3 rounded-xl text-sm font-bold mb-3 bg-rose-50 text-rose-900 border border-rose-200";
+                fb.textContent = "النتائج الصحيحة لـ (800 + 200): التكلفة الإجمالية = 1000 ريال، المقدم (30%) = 300 ريال، قيمة كل قسط = 116.67 ريال تقريباً.";
+            }
+        }
+
+        // تحدي ضريبة القيمة المضافة 15%
+        function checkVatChallenge() {
+            const val = parseFloat(document.getElementById('vat-input').value);
+            const fb = document.getElementById('vat-feedback');
+            fb.classList.remove('hidden');
+
+            if (Math.abs(val - 1150) < 0.05) {
+                playSoundEffect('success');
+                fb.className = "mt-3 p-3 rounded-xl text-sm font-bold bg-emerald-50 text-emerald-900 border border-emerald-200";
+                fb.textContent = `رائع يا ${studentName}! 1000 + (1000 × 0.15) = 1150 ريال شامل ضريبة القيمة المضافة 15%.`;
+            } else {
+                playSoundEffect('error');
+                fb.className = "mt-3 p-3 rounded-xl text-sm font-bold bg-rose-50 text-rose-900 border border-rose-200";
+                fb.textContent = "تلميح: قيمة الضريبة 15% من 1000 هي 150 ريال، فيكون الإجمالي شامل الضريبة 1150 ريال.";
+            }
+        }
+
+        // مسابقة "من سيربح المليون البرمجي" (8 أسئلة مبسطة ومباشرة)
+        const quizQuestionsBank = [
+            {
+                q: "ما أول خطوة نبدأ بها عند إعداد المشروع في الكتاب المدرسي؟",
+                options: ["تصميم الخوارزمية", "حذف الملف", "إطفاء الشاشة", "شراء طابعة"],
+                correct: 0,
+                hint: "تبدأ المراحل من اليمين بالخوارزمية ثم المخطط الانسيابي ثم بايثون.",
+                explanation: "نبدأ بتصميم الخوارزمية لترتيب خطوات الحل بوضوح."
+            },
+            {
+                q: "كم نسبة الدفعة المقدمة الواجب دفعها في المشروع؟",
+                options: ["10%", "20%", "30%", "50%"],
+                correct: 2,
+                hint: "مكتوبة في نص المشروع: دفع 30% من المبلغ مقدماً.",
+                explanation: "نسبة الدفعة المقدمة في المشروع هي 30%."
+            },
+            {
+                q: "على كم قسط متساوٍ يُقسم المبلغ المتبقي بعد الدفعة المقدمة؟",
+                options: ["3 أقساط", "6 أقساط", "8 أقساط", "12 قسطاً"],
+                correct: 1,
+                hint: "مكتوبة في نص المشروع: والباقي على 6 أقساط متساوية.",
+                explanation: "يُقسّم المبلغ المتبقي على 6 أقساط متساوية."
+            },
+            {
+                q: "ما الدالة المستخدمة في بايثون لقراءة وإدخال سعر الجهاز من المستخدم؟",
+                options: ["print()", "input()", "clear()", "exit()"],
+                correct: 1,
+                hint: "كلمة تعني إدخال باللغة الإنجليزية.",
+                explanation: "تُستخدم دالة input() لقراءة المدخلات من المستخدم."
+            },
+            {
+                q: "ما الدالة المستخدمة في بايثون لطباعة وعرض النتائج على الشاشة؟",
+                options: ["input()", "print()", "scan()", "open()"],
+                correct: 1,
+                hint: "كلمة تعني طباعة باللغة الإنجليزية.",
+                explanation: "تُستخدم دالة print() لعرض المخرجات على الشاشة."
+            },
+            {
+                q: "أي شكل هندسي في المخطط الانسيابي يمثل (البداية) و(النهاية)؟",
+                options: ["المستطيل", "الشكل البيضاوي", "المربع", "المثلث"],
+                correct: 1,
+                hint: "شكل ذو أطراف منحنية ناعمة.",
+                explanation: "الشكل البيضاوي يمثل البداية والنهاية في المخطط الانسيابي."
+            },
+            {
+                q: "أي شكل هندسي في المخطط الانسيابي يمثل العمليات الحسابية؟",
+                options: ["المستطيل", "الدائرة", "الشكل البيضاوي", "النجمة"],
+                correct: 0,
+                hint: "هو الشكل الذي تُكتب داخله المعادلات الحسابية.",
+                explanation: "المستطيل يُستخدم لتمثيل العمليات الحسابية والمعالجة."
+            },
+            {
+                q: "ما فائدة إجراء العمليات الحسابية على الورق ومقارنتها بمخرجات البرنامج؟",
+                options: ["التأكد من صحة البرنامج وخلوه من الأخطاء", "زيادة حجم الملف", "تغيير لغة لوحة المفاتيح", "إغلاق المتصفح"],
+                correct: 0,
+                hint: "تُسمى هذه الخطوة اختبار البرنامج والتحقق من نتائجه.",
+                explanation: "مقارنة الحساب اليدوي بمخرجات البرنامج تضمن صحة النتائج ودقة الكود."
+            }
+        ];
+
+        const backupQuestion = {
+            q: "ما الشكل الهندسي الذي يمثل الإدخال والإخراج في المخطط الانسيابي؟",
+            options: ["متوازي الأضلاع", "المستطيل", "الشكل البيضاوي", "الخط المستقيم"],
+            correct: 0,
+            hint: "شكل رباعي بأضلاع مائلة.",
+            explanation: "متوازي الأضلاع يمثل عمليات الإدخال والإخراج."
+        };
+
+        const prizeLevels = [
+            "10,000 نقطة", "25,000 نقطة", "50,000 نقطة", "100,000 نقطة",
+            "250,000 نقطة", "500,000 نقطة", "750,000 نقطة", "1,000,000 نقطة برمجية"
+        ];
+
+        let currentQIndex = 0;
+        let correctAnswersCount = 0;
+        let activeQuestions = [...quizQuestionsBank];
+        let questionAnswered = false;
+
+        function renderAnswersBank() {
+            const container = document.getElementById('answers-bank-list');
+            container.innerHTML = '';
+            quizQuestionsBank.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = "bg-slate-900 border border-babTeal/40 rounded-xl p-3.5 space-y-1";
+                div.innerHTML = `
+                    <div class="font-extrabold text-amber-300">س${idx + 1}: ${item.q}</div>
+                    <div class="text-emerald-400 font-bold">الإجابة الصحيحة: ${item.options[item.correct]}</div>
+                    <div class="text-slate-300 text-xs">${item.explanation}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function toggleAnswersBank() {
+            playSoundEffect('click');
+            document.getElementById('answers-bank-modal').classList.toggle('hidden');
+        }
+
+        function renderPrizeLadder() {
+            const ladder = document.getElementById('prize-ladder');
+            ladder.innerHTML = '';
+            for (let i = prizeLevels.length - 1; i >= 0; i--) {
+                const li = document.createElement('li');
+                let cls = "px-3 py-1.5 rounded-lg flex justify-between items-center ";
+                if (i === currentQIndex) {
+                    cls += "bg-amber-400 text-slate-900 font-black";
+                } else if (i < currentQIndex) {
+                    cls += "bg-babGreen/30 text-emerald-300 border border-babGreen/40";
+                } else {
+                    cls += "text-slate-400 bg-white/5";
+                }
+                li.className = cls;
+                li.innerHTML = `<span>السؤال ${i + 1}</span><span>${prizeLevels[i]}</span>`;
+                ladder.appendChild(li);
+            }
+        }
+
+        function loadQuizQuestion() {
+            questionAnswered = false;
+            document.getElementById('quiz-hint-box').classList.add('hidden');
+            document.getElementById('quiz-feedback-area').classList.add('hidden');
+
+            const qObj = activeQuestions[currentQIndex];
+            document.getElementById('question-counter').textContent = `السؤال ${currentQIndex + 1} من ${activeQuestions.length} • ${prizeLevels[currentQIndex]}`;
+            document.getElementById('quiz-question-text').textContent = qObj.q;
+
+            const grid = document.getElementById('quiz-options-grid');
+            grid.innerHTML = '';
+            const letters = ['أ', 'ب', 'ج', 'د'];
+
+            qObj.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.id = `quiz-opt-${idx}`;
+                btn.className = "millionaire-option text-right p-4 rounded-2xl font-bold text-sm sm:text-base flex items-center gap-3 cursor-pointer";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400 text-amber-300 flex items-center justify-center font-black shrink-0">${letters[idx]}</span>
+                    <span>${opt}</span>
+                `;
+                btn.onclick = () => handleQuizAnswer(idx);
+                grid.appendChild(btn);
+            });
+
+            renderPrizeLadder();
+        }
+
+        function handleQuizAnswer(selectedIdx) {
+            if (questionAnswered) return;
+            questionAnswered = true;
+
+            const qObj = activeQuestions[currentQIndex];
+            const isCorrect = selectedIdx === qObj.correct;
+
+            for (let i = 0; i < 4; i++) {
+                const b = document.getElementById(`quiz-opt-${i}`);
+                if (b) b.disabled = true;
+            }
+
+            const selectedBtn = document.getElementById(`quiz-opt-${selectedIdx}`);
+            const correctBtn = document.getElementById(`quiz-opt-${qObj.correct}`);
+            const fbArea = document.getElementById('quiz-feedback-area');
+            const fbMsg = document.getElementById('quiz-feedback-msg');
+            const nextBtn = document.getElementById('quiz-next-btn');
+
+            fbArea.classList.remove('hidden');
+
+            if (isCorrect) {
+                playSoundEffect('success');
+                selectedBtn.classList.add('correct');
+                correctAnswersCount++;
+                fbMsg.className = "font-extrabold text-emerald-300 text-sm";
+                fbMsg.innerHTML = `إجابة صحيحة يا ${studentName}! (${qObj.options[qObj.correct]}) — ${qObj.explanation}`;
+            } else {
+                playSoundEffect('error');
+                selectedBtn.classList.add('wrong');
+                correctBtn.classList.add('correct');
+                fbMsg.className = "font-extrabold text-rose-300 text-sm";
+                fbMsg.innerHTML = `الإجابة الصحيحة هي: <span class="text-emerald-300 underline">${qObj.options[qObj.correct]}</span> — ${qObj.explanation}`;
+            }
+
+            nextBtn.textContent = (currentQIndex === activeQuestions.length - 1)
+                ? "استلام شهادة التقدير"
+                : "السؤال التالي";
+        }
+
+        function nextQuizQuestion() {
+            playSoundEffect('click');
+            if (currentQIndex < activeQuestions.length - 1) {
+                currentQIndex++;
+                loadQuizQuestion();
+            } else {
+                finishQuizAndGenerateCertificate();
+            }
+        }
+
+        function useLifeline5050() {
+            if (questionAnswered) return;
+            const btn = document.getElementById('lifeline-5050');
+            if (btn.disabled) return;
+            playSoundEffect('click');
+            btn.disabled = true;
+            btn.classList.add('opacity-35');
+
+            const correctIdx = activeQuestions[currentQIndex].correct;
+            const wrong = [0, 1, 2, 3].filter(i => i !== correctIdx).sort(() => Math.random() - 0.5);
+            wrong.slice(0, 2).forEach(idx => {
+                const opt = document.getElementById(`quiz-opt-${idx}`);
+                if (opt) {
+                    opt.disabled = true;
+                    opt.classList.add('opacity-20');
+                }
+            });
+        }
+
+        function useLifelineHint() {
+            if (questionAnswered) return;
+            const btn = document.getElementById('lifeline-hint');
+            if (btn.disabled) return;
+            playSoundEffect('click');
+            btn.disabled = true;
+            btn.classList.add('opacity-35');
+
+            const box = document.getElementById('quiz-hint-box');
+            box.classList.remove('hidden');
+            box.textContent = "تلميح: " + activeQuestions[currentQIndex].hint;
+        }
+
+        function useLifelineSkip() {
+            if (questionAnswered) return;
+            const btn = document.getElementById('lifeline-skip');
+            if (btn.disabled) return;
+            playSoundEffect('click');
+            btn.disabled = true;
+            btn.classList.add('opacity-35');
+
+            activeQuestions[currentQIndex] = backupQuestion;
+            loadQuizQuestion();
+        }
+
+        function finishQuizAndGenerateCertificate() {
+            playSoundEffect('win');
+            const points = correctAnswersCount > 0 ? prizeLevels[correctAnswersCount - 1] : "10,000 نقطة مشاركة";
+            let grade = "ممتاز";
+            if (correctAnswersCount >= 7) grade = "ممتاز مرتفع";
+            else if (correctAnswersCount >= 5) grade = "ممتاز";
+            else if (correctAnswersCount >= 3) grade = "جيد جداً";
+            else grade = "مشارك مجتهد";
+
+            document.getElementById('cert-score').textContent = `${points} (${correctAnswersCount}/8)`;
+            document.getElementById('cert-grade').textContent = grade;
+            switchTab('certificate');
+        }
+
+        // تهيئة المكونات عند تحميل الصفحة
+        window.addEventListener('DOMContentLoaded', () => {
+            applyStudentName("طالب متميز");
+            initOrderActivity();
+            renderAnswersBank();
+            loadQuizQuestion();
+        });
+    </script>
+</body>
+</html>
